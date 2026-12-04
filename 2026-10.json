@@ -1,0 +1,223 @@
+{
+  "complete": false,
+  "channels": {
+    "Shopee PH": {
+      "conversations": 2956
+    },
+    "Shopee MY": {},
+    "Shopee SG": {},
+    "Lazada PH": {},
+    "Lazada MY": {},
+    "Lazada SG": {},
+    "TikTok MY": {}
+  },
+  "totals": {
+    "conversations": 7707.0,
+    "response_rate": 99.84,
+    "avg_rt_min": 99.9,
+    "csat_shopee": 49.0,
+    "csat_tiktok": 71.8,
+    "csat_lazada": 72.6,
+    "revenue_usd": 86600.0,
+    "_pos_pct": 4.4
+  },
+  "warnings": [],
+  "source": "pptx",
+  "month": "2026-10",
+  "label": "October 2026",
+  "sentiment": {
+    "total": 11917,
+    "positive": 522,
+    "negative": 11,
+    "neutral": 11384
+  },
+  "categories": {
+    "Product Inquiry": 11230,
+    "Return & Refund": 565,
+    "Cancellation": 106,
+    "Shipment / Delay": 4,
+    "Vouchers & Promotions": 0,
+    "Payment Issue": 10,
+    "Damaged/Wrong Item": 2,
+    "Missing Item": 0,
+    "Complaint": 0,
+    "Technical Issue": 0
+  },
+  "tagged_total": 11917,
+  "top_enquiries": {
+    "Shopee PH": {
+      "top": [
+        [
+          "Product Inquiry",
+          4586
+        ],
+        [
+          "Refund",
+          103
+        ],
+        [
+          "Return",
+          42
+        ]
+      ]
+    },
+    "Shopee MY": {
+      "top": [
+        [
+          "Product Inquiry",
+          1862
+        ],
+        [
+          "Refund",
+          53
+        ],
+        [
+          "Return",
+          26
+        ]
+      ]
+    },
+    "Shopee SG": {
+      "top": [
+        [
+          "Product Inquiry",
+          714
+        ],
+        [
+          "Cancellation",
+          34
+        ],
+        [
+          "Refund",
+          24
+        ]
+      ]
+    },
+    "Lazada PH": {
+      "top": [
+        [
+          "Product Inquiry",
+          1857
+        ],
+        [
+          "Refund",
+          81
+        ],
+        [
+          "Return",
+          27
+        ]
+      ]
+    },
+    "Lazada MY": {
+      "top": [
+        [
+          "Product Inquiry",
+          152
+        ],
+        [
+          "Return",
+          21
+        ],
+        [
+          "Refund",
+          19
+        ]
+      ]
+    },
+    "Lazada SG": {
+      "top": [
+        [
+          "Product Inquiry",
+          61
+        ],
+        [
+          "Return",
+          10
+        ],
+        [
+          "Refund",
+          4
+        ]
+      ]
+    },
+    "TikTok MY": {
+      "top": [
+        [
+          "Product Inquiry",
+          1460
+        ],
+        [
+          "Refund",
+          54
+        ],
+        [
+          "Return",
+          14
+        ]
+      ]
+    }
+  },
+  "stock": {
+    "mentions": 339,
+    "restock": 245
+  },
+  "sentiment_by_channel": {
+    "Shopee PH": {
+      "pos": 428,
+      "neg": 6,
+      "total": 4756
+    },
+    "Shopee MY": {
+      "pos": 28,
+      "neg": 0,
+      "total": 2000
+    },
+    "Shopee SG": {
+      "pos": 11,
+      "neg": 0,
+      "total": 786
+    },
+    "Lazada PH": {
+      "pos": 31,
+      "neg": 2,
+      "total": 1938
+    },
+    "Lazada MY": {
+      "pos": 2,
+      "neg": 1,
+      "total": 200
+    },
+    "Lazada SG": {
+      "pos": 2,
+      "neg": 0,
+      "total": 77
+    },
+    "TikTok MY": {
+      "pos": 11,
+      "neg": 2,
+      "total": 1571
+    }
+  },
+  "negative_drivers": {
+    "Product Inquiry": {
+      "neg": 10,
+      "total": null
+    },
+    "Refund": {
+      "neg": 1,
+      "total": null
+    },
+    "Return": {
+      "neg": 0,
+      "total": null
+    },
+    "Promotion Issue": {
+      "neg": 0,
+      "total": null
+    }
+  },
+  "missing": [
+    "per-channel conversations, response rate, response time, CSAT, AI CSAT and guided revenue (these are charts in the deck)"
+  ]
+}
