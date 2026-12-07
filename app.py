@@ -5,7 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from puma_report import config as C
-from puma_report.baseline import load_snapshot_json, snapshot_from_pptx
+from puma_report.baseline import carry_forward, load_snapshot_json, snapshot_from_pptx
 from puma_report.deck import Deck
 from puma_report.metrics import compute_snapshot, snapshot_to_json
 from puma_report.narrative import Story, money
@@ -20,19 +20,17 @@ st.caption("Upload this month's four files, pick last month's baseline, review, 
 with st.sidebar:
     st.header("Previous month (for MoM)")
     saved = sorted(BASELINES.glob("*.json"))
-    modes = ["Previous month's PPTX", "Snapshot JSON (saved by this app)", "Previous month's 4 raw files"]
-    if saved:
-        modes.append("Saved baseline in repo")
-    modes.append("No comparison")
+    modes = ["Saved baseline in repo"] if saved else []
+    modes += ["Snapshot JSON (saved by this app)", "Previous month's 4 raw files", "Previous month's PPTX (partial)", "No comparison"]
     mode = st.radio("Baseline source", modes, label_visibility="collapsed")
     prev_files = {}
-    if mode == modes[0]:
+    if mode == "Previous month's PPTX (partial)":
         prev_files["pptx"] = st.file_uploader("Previous month deck (.pptx)", type=["pptx"])
         st.caption("A deck only holds text and tables, so per-channel volumes, response times, CSAT and "
                    "revenue for last month cannot be read from it. Use the JSON or raw files for full MoM.")
-    elif mode == modes[1]:
+    elif mode == "Snapshot JSON (saved by this app)":
         prev_files["json"] = st.file_uploader("Snapshot JSON", type=["json"])
-    elif mode == modes[2]:
+    elif mode == "Previous month's 4 raw files":
         prev_files["mp"] = st.file_uploader("Prev: marketplace workbook", type=["xlsx"], key="p1")
         prev_files["conv"] = st.file_uploader("Prev: Conversations.csv", type=["csv"], key="p2")
         prev_files["t5"] = st.file_uploader("Prev: top-5 by issue .csv", type=["csv"], key="p3")
@@ -60,17 +58,18 @@ if st.button("Analyse files", type="primary", disabled=not ready):
             cur = compute_snapshot(f_mp, f_conv, f_t5, f_t10, fx)
         prev, prev_msg = None, None
         with st.spinner("Loading previous month..."):
-            if mode == modes[0] and prev_files.get("pptx"):
+            if mode == "Previous month's PPTX (partial)" and prev_files.get("pptx"):
                 prev = snapshot_from_pptx(prev_files["pptx"])
-            elif mode == modes[1] and prev_files.get("json"):
+            elif mode == "Snapshot JSON (saved by this app)" and prev_files.get("json"):
                 prev = load_snapshot_json(prev_files["json"])
-            elif mode == modes[2] and all(prev_files.get(k) for k in ("mp", "conv", "t5", "t10")):
+            elif mode == "Previous month's 4 raw files" and all(prev_files.get(k) for k in ("mp", "conv", "t5", "t10")):
                 prev = compute_snapshot(prev_files["mp"], prev_files["conv"], prev_files["t5"], prev_files["t10"], fx)
             elif mode == "Saved baseline in repo" and prev_files.get("saved"):
                 prev = load_snapshot_json(Path(prev_files["saved"]).read_text())
         if prev and prev["month"] >= cur["month"]:
             st.error(f"The baseline is {prev['label']}, which is not before {cur['label']}. Check the files.")
             prev = None
+        carry_forward(cur, prev)
         st.session_state.update(cur=cur, prev=prev, recs=Story(cur, prev).recommendations(), built=None)
     except Exception as e:  # show a readable message instead of a stack trace
         st.error(f"Could not process the files: {e}")
@@ -84,9 +83,11 @@ if "cur" in st.session_state:
     cur, prev = st.session_state["cur"], st.session_state["prev"]
     story = Story(cur, prev)
     st.subheader(f"{cur['label']}" + (f"  vs  {prev['label']}" if prev else "  (no comparison)"))
-    if prev and not prev.get("complete", True):
-        st.info("Baseline is partial: " + "; ".join(prev.get("missing", [])) +
-                ". Those comparisons show this month only. Download this month's snapshot JSON and use it next month for full MoM.")
+    if not prev:
+        st.warning("No previous-month baseline loaded: the deck will show this month only (no MoM, no Oct bars).")
+    elif not prev.get("complete", True):
+        st.warning("Baseline is partial: " + "; ".join(prev.get("missing", [])) +
+                   ". Those comparisons will be blank. Use the saved baseline, a snapshot JSON, or last month's raw files for full MoM.")
     for w in cur.get("warnings", []):
         st.warning(w)
 
@@ -118,7 +119,7 @@ if "cur" in st.session_state:
 
     if st.button("Build PowerPoint", type="primary"):
         import io
-        with st.spinner("Building 22 slides..."):
+        with st.spinner("Building 23 slides..."):
             buf = io.BytesIO()
             Deck(story, recs).build().save(buf)
             st.session_state["built"] = buf.getvalue()
